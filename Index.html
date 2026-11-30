@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniGames World 🎮</title>
+<style>
+* {box-sizing:border-box}
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#10002b,#240046,#3c096c);
+ color:white;
+ text-align:center;
+}
+header {padding:35px 15px}
+h1 {font-size:42px;margin:5px}
+header p {color:#d8b4fe}
+.container {
+ max-width:1100px;
+ margin:auto;
+ padding:15px;
+}
+.games {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px;
+}
+.card {
+ background:#ffffff12;
+ border:1px solid #ffffff25;
+ border-radius:18px;
+ padding:22px;
+ transition:.25s;
+}
+.card:hover {
+ transform:translateY(-6px);
+ background:#ffffff25;
+}
+.emoji {font-size:48px}
+button {
+ background:#a855f7;
+ border:0;
+ color:white;
+ padding:12px 20px;
+ border-radius:10px;
+ font-size:16px;
+ cursor:pointer;
+ margin:5px;
+}
+button:hover {background:#c084fc;color:#240046}
+input {
+ padding:12px;
+ border-radius:9px;
+ border:0;
+ width:100px;
+ font-size:17px;
+}
+#game {
+ background:#1e1040;
+ border:1px solid #a855f7;
+ border-radius:18px;
+ padding:25px;
+ margin:25px auto;
+ max-width:600px;
+ min-height:230px;
+}
+.hidden {display:none}
+#snake {
+ background:#090909;
+ border:3px solid #a855f7;
+ max-width:100%;
+}
+footer {padding:30px;color:#c4b5fd}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 MiniGames World</h1>
+<p>Твій всесвіт веселих мініігор!</p>
+</header>
+
+<div class="container">
+<div class="games">
+
+<div class="card">
+<div class="emoji">🔢</div>
+<h2>Вгадай число</h2>
+<p>Знайди секретне число від 1 до 100!</p>
+<button onclick="start('number')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">✊</div>
+<h2>Камінь, ножиці, папір</h2>
+<p>Переможи комп'ютер!</p>
+<button onclick="start('rps')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">❌</div>
+<h2>Хрестики-нулики</h2>
+<p>Збери три символи в ряд!</p>
+<button onclick="start('ttt')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">🧠</div>
+<h2>Пам'ять</h2>
+<p>Запам'ятай послідовність кольорів!</p>
+<button onclick="start('memory')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">⚡</div>
+<h2>Реакція</h2>
+<p>Натисни кнопку якомога швидше!</p>
+<button onclick="start('reaction')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">🐍</div>
+<h2>Змійка</h2>
+<p>Збирай яблука і не врізайся!</p>
+<button onclick="start('snake')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">➗</div>
+<h2>Математика</h2>
+<p>Розв'язуй приклади на швидкість!</p>
+<button onclick="start('math')">Грати</button>
+</div>
+
+<div class="card">
+<div class="emoji">🎲</div>
+<h2>Кубик</h2>
+<p>Кинь кубик і перевір удачу!</p>
+<button onclick="start('dice')">Грати</button>
+</div>
+
+</div>
+
+<div id="game" class="hidden">
+<h2 id="gameTitle">Гра</h2>
+<div id="gameContent"></div>
+<button onclick="closeGame()">⬅ Назад до ігор</button>
+</div>
+</div>
+
+<footer>🎮 MiniGames World © 2026 | Зроблено для веселощів ❤️</footer>
+
+<script>
+const game=document.getElementById('game');
+const content=document.getElementById('gameContent');
+const title=document.getElementById('gameTitle');
+let secret,score=0,board,turn='X',memorySequence=[],reactionTimer;
+
+function start(type){
+ game.classList.remove('hidden');
+ content.innerHTML='';
+ clearTimeout(reactionTimer);
+
+ if(type==='number'){
+ secret=Math.floor(Math.random()*100)+1;
+ title.innerText='🔢 Вгадай число';
+ content.innerHTML=`
+ <p>Я загадав число від 1 до 100!</p>
+ <input id="guess" type="number" min="1" max="100">
+ <button onclick="guess()">Перевірити</button>
+ <p id="answer"></p>`;
+ }
+
+ if(type==='rps'){
+ title.innerText='✊ Камінь, ножиці, папір';
+ content.innerHTML=`
+ <p>Обирай!</p>
+ <button onclick="rps('Камінь')">🪨</button>
+ <button onclick="rps('Ножиці')">✂️</button>
+ <button onclick="rps('Папір')">📄</button>
+ <h3 id="result"></h3>`;
+ }
+
+ if(type==='ttt'){
+ title.innerText='❌ Хрестики-нулики';
+ board=Array(9).fill('');
+ turn='X';
+ drawBoard();
+ }
+
+ if(type==='memory'){
+ title.innerText='🧠 Запам’ятай колір';
+ memorySequence=[];
+ content.innerHTML=`
+ <p>Повторюй послідовність!</p>
+ <h2 id="memSequence">Готовий?</h2>
+ <button onclick="memoryNext()">Почати</button>
+ <div id="memoryButtons"></div>
+ <p id="memResult"></p>`;
+ }
+
+ if(type==='reaction'){
+ title.innerText='⚡ Тест реакції';
+ content.innerHTML=`
+ <p id="reactText">Натисни старт і чекай зеленого!</p>
+ <button id="reactBtn" onclick="reaction()">Старт</button>`;
+ }
+
+ if(type==='snake'){
+ title.innerText='🐍 Змійка';
+ content.innerHTML=`
+ <canvas id="snake" width="300" height="300"></canvas>
+ <p>Керування: стрілки клавіатури</p>
+ <button onclick="start('snake')">Перезапустити</button>`;
+ startSnake();
+ }
+
+ if(type==='math'){
+ title.innerText='➗ Математика';
+ score=0;
+ mathNext();
+ }
+
+ if(type==='dice'){
+ title.innerText='🎲 Кубик';
+ content.innerHTML=`
+ <h1 id="dice">🎲</h1>
+ <button onclick="rollDice()">Кинути кубик!</button>
+ <p id="diceResult"></p>`;
+ }
+}
+
+function closeGame(){
+ game.classList.add('hidden');
+ clearTimeout(reactionTimer);
+ if(snakeLoop) clearInterval(snakeLoop);
+}
+
+function guess(){
+ let n=Number(document.getElementById('guess').value);
+ let a=document.getElementById('answer');
+ if(!n){a.innerText='Введи число!';return}
+ if(n===secret)a.innerText='🎉 Правильно! Ти переміг!';
+ else a.innerText=n>secret?'📉 Менше!':'📈 Більше!';
+}
+
+function rps(player){
+ let choices=['Камінь','Ножиці','Папір'];
+ let bot=choices[Math.floor(Math.random()*3)];
+ let result=player===bot?'Нічия!':(
+ (player==='Камінь'&&bot==='Ножиці')||
+ (player==='Ножиці'&&bot==='Папір')||
+ (player==='Папір'&&bot==='Камінь')
+ ?'🎉 Ти переміг!':'😈 Комп’ютер переміг!');
+ document.getElementById('result').innerText=
+ 'Ти: '+player+' | Комп’ютер: '+bot+' — '+result;
+}
+
+function drawBoard(){
+ content.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,75px);gap:6px;justify-content:center">'+
+ board.map((v,i)=>`<button style="height:75px;font-size:28px" onclick="move(${i})">${v}</button>`).join('')+
+ '</div><p id="tttResult">Хід: '+turn+'</p><button onclick="start('ttt')">Заново</button>';
+}
+
+function move(i){
+ if(board[i]||winner())return;
+ board[i]=turn;
+ if(winner()){
+ drawBoard();
+ document.getElementById('tttResult').innerText='🏆 Переміг '+turn+'!';
+ return;
+ }
+ if(board.every(Boolean)){
+ drawBoard();
+ document.getElementById('tttResult').innerText='Нічия!';
+ return;
+ }
+ turn=turn==='X'?'O':'X';
+ drawBoard();
+}
+
+function winner(){
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ return lines.some(l=>board[l[0]]&&board[l[0]]===board[l[1]]&&board[l[1]]===board[l[2]]);
+}
+
+function memoryNext(){
+ memorySequence.push(Math.floor(Math.random()*4));
+ showMemory();
+}
+
+function showMemory(){
+ let colors=['🔴','🟢','🔵','🟡'];
+ document.getElementById('memSequence').innerText=memorySequence.map(x=>colors[x]).join(' ');
+ document.getElementById('memoryButtons').innerHTML=colors.map((c,i)=>
+ `<button onclick="memoryCheck(${i})">${c}</button>`).join('');
+ window.memIndex=0;
+}
+
+function memoryCheck(n){
+ if(n!==memorySequence[window.memIndex]){
+ document.getElementById('memResult').innerText='❌ Помилка! Твій результат: '+(memorySequence.length-1);
+ memorySequence=[];
+ return;
+ }
+ window.memIndex++;
+ if(window.memIndex===memorySequence.length){
+ document.getElementById('memResult').innerText='🎉 Правильно! Рівень пройдено!';
+ setTimeout(memoryNext,700);
+ }
+}
+
+let reactionStart=0,reactionWaiting=false;
+function reaction(){
+ let b=document.getElementById('reactBtn');
+ let t=document.getElementById('reactText');
+ if(b.innerText==='Старт'||b.innerText==='Заново'){
+ b.innerText='Чекай...';
+ t.innerText='Не натискай завчасно!';
+ reactionWaiting=true;
+ reactionTimer=setTimeout(()=>{
+ reactionStart=Date.now();
+ t.innerText='🟢 ТИСНИ!';
+ b.innerText='ТИСНИ!';
+ },1000+Math.random()*3000);
+ }else if(reactionWaiting){
+ if(!reactionStart){
+ clearTimeout(reactionTimer);
+ t.innerText='😅 Зарано! Спробуй ще.';
+ b.innerText='Заново';
+ reactionWaiting=false;
+ }else{
+ t.innerText='⚡ Твоя реакція: '+(Date.now()-reactionStart)+' мс!';
+ b.innerText='Заново';
+ reactionStart=0;
+ reactionWaiting=false;
+ }
+ }
+}
+
+function mathNext(){
+ let a=Math.floor(Math.random()*20)+1;
+ let b=Math.floor(Math.random()*20)+1;
+ let op=['+','-','×'][Math.floor(Math.random()*3)];
+ let answer=op==='+'?a+b:op==='-'?a-b:a*b;
+ content.innerHTML=`
+ <h2>${a} ${op} ${b} = ?</h2>
+ <input id="mathAnswer" type="number">
+ <button onclick="checkMath(${answer})">Відповісти</button>
+ <h3 id="mathScore">⭐ Рахунок: ${score}</h3>
+ <p id="mathResult"></p>`;
+}
+function checkMath(ans){
+ let v=Number(document.getElementById('mathAnswer').value);
+ if(v===ans){score++;document.getElementById('mathResult').innerText='✅ Правильно!'}
+ else document.getElementById('mathResult').innerText='❌ Правильна відповідь: '+ans;
+ document.getElementById('mathScore').innerText='⭐ Рахунок: '+score;
+ setTimeout(mathNext,900);
+}
+
+function rollDice(){
+ let n=Math.floor(Math.random()*6)+1;
+ document.getElementById('dice').innerText=['','⚀','⚁','⚂','⚃','⚄','⚅'][n];
+ document.getElementById('diceResult').innerText='Тобі випало: '+n;
+}
+
+let snakeLoop=null,snakeCtx,snakeBody,food,dx,dy,snakeScore;
+function startSnake(){
+ if(snakeLoop)clearInterval(snakeLoop);
+ let c=document.getElementById('snake');
+ if(!c)return;
+ snakeCtx=c.getContext('2d');
+ snakeBody=[{x:150,y:150},{x:130,y:150},{x:110,y:150}];
+ food={x:210,y:150};dx=20;dy=0;snakeScore=0;
+ document.onkeydown=e=>{
+ if(e.key==='ArrowUp'&&dy===0){dx=0;dy=-20}
+ if(e.key==='ArrowDown'&&dy===0){dx=0;dy=20}
+ if(e.key==='ArrowLeft'&&dx===0){dx=-20;dy=0}
+ if(e.key==='ArrowRight'&&dx===0){dx=20;dy=0}
+ };
+ snakeLoop=setInterval(()=>{
+ let head={x:snakeBody[0].x+dx,y:snakeBody[0].y+dy};
+ if(head.x<0||head.x>=300||head.y<0||head.y>=300||
+ snakeBody.some(p=>p.x===head.x&&p.y===head.y)){
+ clearInterval(snakeLoop);
+ alert('Гру завершено! Рахунок: '+snakeScore);
+ return;
+ }
+ snakeBody.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+ snakeScore++;
+ food={x:Math.floor(Math.random()*15)*20,y:Math.floor(Math.random()*15)*20};
+ }else snakeBody.pop();
+ snakeCtx.fillStyle='#090909';
+ snakeCtx.fillRect(0,0,300,300);
+ snakeCtx.fillStyle='#a855f7';
+ snakeBody.forEach(p=>snakeCtx.fillRect(p.x,p.y,18,18));
+ snakeCtx.fillStyle='red';
+ snakeCtx.fillRect(food.x,food.y,18,18);
+ snakeCtx.fillStyle='white';
+ snakeCtx.fillText('Рахунок: '+snakeScore,5,12);
+ },130);
+}
+</script>
+</body>
+</html>
